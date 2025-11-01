@@ -1,0 +1,45 @@
+program: train/train_tagru_async_weak.py
+method: bayes
+metric: {name: val_sup, goal: minimize}
+parameters:
+  data_dir: {value: "data/windows_ieee33"}
+  tag:      {values: ["W24", "W96"]}
+
+  # 把粗扫最优附近收紧
+  lambda_phys: {values: [1.0, 1.5, 2.0]}
+  w_temp_th:   {values: [0.007, 0.01, 0.015]}
+  w_temp_vm:   {values: [0.007, 0.01, 0.015]}
+
+  arch:        {values: ["auto"]}
+  hidden_dim:  {values: [192, 256, 288]}
+  num_layers:  {values: [2, 3]}
+  gnn_hidden:  {values: [96, 128, 144]}
+  gnn_layers:  {values: [2, 3]}
+  nhead:       {values: [4, 8]}
+  bias_scale:  {values: [2.0, 3.0]}
+  use_mask:    {values: [true]}
+
+  epochs:      {value: 150}
+  batch_size:  {values: [24, 32]}
+  lr:          {values: [5e-4, 8e-4, 1e-3]}
+
+  phys_use_vm: {values: [true]}
+  phys_use_th: {values: [true]}
+  phys_use_p:  {values: [true]}
+  phys_use_q:  {values: [true]}
+
+  missing_rate:      {values: [0.0, 0.02]}
+  outlier_rate:      {values: [0.0, 0.002]}
+  outlier_magnitude: {values: [5.0]}
+
+  device: {value: "cuda"}
+  seed:   {values: [42, 2027, 2028]}
+command:
+  - ${env}
+  - python
+  - ${program}
+  - --wandb_project
+  - GridSE_TAGRU
+  - --wandb_group
+  - fine
+  - ${args}

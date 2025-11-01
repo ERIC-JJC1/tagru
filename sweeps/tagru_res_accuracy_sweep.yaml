@@ -1,0 +1,51 @@
+# 文件位置: sweeps/tagru_res_accuracy_sweep.yaml
+# 描述: [!! 新文件 !!] 针对 'residual' (精炼器) 模型的参数搜索
+# 目标: 在 WLS 收敛的前提下达到最高精度
+
+program: train/train_tagru_residual_r.py
+method: bayes
+metric:
+  name: val_loss_mse
+  goal: minimize
+
+parameters:
+  # --- 训练参数 ---
+  epochs:
+    value: 60
+  lr:
+    distribution: log_uniform_values
+    min: 1e-4
+    max: 2e-3
+  batch_size:
+    value: 32
+  
+  # --- 数据参数 ---
+  data_dir:
+    value: "data/windows_ieee33"
+  tag:
+    value: "W24"
+    
+  # --- 核心模型架构 ---
+  hidden_dim:
+    values: [128, 256, 384, 512] # 允许更大模型
+  num_layers:
+    values: [2, 3]
+  gnn_hidden:
+    values: [64, 128, 256]
+  gnn_layers:
+    values: [2]
+    
+  # --- [!! 关键 !!] 物理损失权重 ---
+  # 假设 WLS 已经提供了很好的初始解，物理约束可能不那么重要
+  lambda_phys:
+    values: [0.0, 0.1, 1.0] 
+    
+  # --- 时间平滑权重 ---
+  w_temp_th:
+    distribution: log_uniform_values
+    min: 1e-3
+    max: 1e-1
+  w_temp_vm:
+    distribution: log_uniform_values
+    min: 1e-3
+    max: 1e-1

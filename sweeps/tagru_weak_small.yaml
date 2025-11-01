@@ -1,0 +1,58 @@
+program: train/train_tagru_async_weak.py
+method: bayes
+metric:
+  name: val_sup
+  goal: minimize
+
+# 让 wandb 代你拼接命令：python ${program} --wandb_project ... ${args}
+command:
+  - ${env}
+  - python
+  - ${program}
+  - --wandb_project
+  - GridSE_TAGRU
+  - --wandb_group
+  - small
+  - ${args}
+
+parameters:
+  # ========== 数据与标签 ==========
+  data_dir:   {value: "data/windows_ieee33"}
+  tag:        {values: ["W24"]}        # 先只跑 W24（更快更稳定）
+  label_mode: {value: "stride_last"}
+
+  # ========== 模型主干 ==========
+  arch:        {values: ["auto"]}      # 维持 auto：优先 TAGRUAsync，回退 TAGRU
+  hidden_dim:  {values: [192, 256]}    # 收敛：去掉 128, 320
+  num_layers:  {values: [1, 2]}
+  gnn_hidden:  {values: [96, 128]}     # 去掉 64, 160
+  gnn_layers:  {values: [1, 2]}
+  nhead:       {values: [2, 4]}        # 你的实现里 nhead 可能被忽略也无妨
+  bias_scale:  {values: [1.0, 2.0]}
+  use_mask:    {values: [true, false]}
+
+  # ========== 训练超参 ==========
+  epochs:     {value: 200}
+  batch_size: {values: [24, 32]}
+  lr:         {values: [5e-4, 1e-3, 2e-3]}
+
+  # ========== 物理一致性与时序平滑 ==========
+  lambda_phys: {values: [0.5, 1.0, 2.0]}
+  w_temp_th:   {values: [0.005, 0.01]}
+  w_temp_vm:   {values: [0.005, 0.01]}
+  phys_use_vm: {value: true}
+  phys_use_th: {value: true}
+  phys_use_p:  {value: true}
+  phys_use_q:  {value: true}
+  pq_in_mw:    {values: [false]}         # 若 z 的 PQ 是 MW，可在这里开 true，再做单独 sweep
+  flip_p:      {values: [false]}
+  flip_q:      {values: [false]}
+
+  # ========== 噪声鲁棒 ==========
+  missing_rate:       {values: [0.0, 0.02]}
+  outlier_rate:       {values: [0.0, 0.002]}
+  outlier_magnitude:  {values: [5.0]}    # 先固定
+
+  # ========== 设备与复现 ==========
+  device:  {value: "cuda"}
+  seed:    {values: [42, 2027]}          # 两个种子即可观察稳定性

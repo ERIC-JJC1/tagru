@@ -1,0 +1,99 @@
+program: train/train_seq_supervised.py
+method: bayes
+metric:
+  name: val_loss
+  goal: minimize
+
+command:
+  - ${env}
+  - ${interpreter}
+  - ${program}
+  - --wandb_project
+  - GridSE_Baselines
+  - --arch
+  - ${config/arch}
+  - --tag
+  - ${config/tag}
+  - --d_model
+  - ${config/d_model}
+  - --n_heads
+  - ${config/n_heads}
+  - --e_layers
+  - ${config/e_layers}
+  - --d_layers
+  - ${config/d_layers}
+  - --d_ff
+  - ${config/d_ff}
+  - --dropout
+  - ${config/dropout}
+  - --lr
+  - ${config/lr}
+  - --batch_size
+  - ${config/batch_size}
+  - --epochs
+  - ${config/epochs}
+  - --seed
+  - ${config/seed}
+  - --moving_avg
+  - ${config/moving_avg}
+  - --factor
+  - ${config/factor}
+  - --activation
+  - ${config/activation}
+  - --distil
+  - ${config/distil}
+  - --bucket_size
+  - ${config/bucket_size}
+  - --n_hashes
+  - ${config/n_hashes}
+
+parameters:
+  # 数据与模型族
+  arch:
+    values: [autoformer, informer, transformer, reformer]
+  tag:
+    values: [W24, W96]
+
+  # 训练通用
+  epochs:
+    value: 120
+  batch_size:
+    values: [16, 24, 32]
+  lr:
+    values: [0.0005, 0.001, 0.002]
+  weight_decay:
+    value: 1e-5
+  seed:
+    values: [42, 2027, 2028]
+
+  # 结构通用
+  d_model:
+    values: [128, 192, 256, 320]
+  n_heads:
+    values: [2, 4, 8]
+  d_ff:
+    values: [256, 512, 768, 1024]
+  e_layers:
+    values: [1, 2, 3]
+  d_layers:
+    values: [1, 2]
+  dropout:
+    values: [0.05, 0.1, 0.2]
+  activation:
+    values: [gelu, relu]
+  factor:
+    values: [1, 3, 5]
+
+  # Autoformer 专属
+  moving_avg:
+    values: [13, 25, 49]
+
+  # Informer 专属
+  distil:
+    values: [true, false]
+
+  # Reformer 专属
+  bucket_size:
+    values: [32, 64, 96]
+  n_hashes:
+    values: [2, 4, 8]

@@ -1,0 +1,53 @@
+program: train/train_tagru_async_weak.py
+method: bayes
+metric:
+  name: val_sup
+  goal: minimize
+parameters:
+  # 固定数据与标签配置
+  data_dir: {value: "data/windows_ieee33"}
+  tag:      {values: ["W24", "W96"]}   # 也可分两次跑：先只跑 W24
+  label_mode:   {value: "stride_last"} # 和论文设定一致
+  lambda_phys:  {values: [0.5, 1.0, 2.0, 3.0]}
+  w_temp_th:    {values: [0.005, 0.01, 0.02]}
+  w_temp_vm:    {values: [0.005, 0.01, 0.02]}
+
+  # 模型主干
+  arch:       {values: ["auto"]}   # auto=优先Async退化TAGRU；也可以锁定 "async"/"tagru"
+  hidden_dim: {values: [128, 192, 256, 320]}
+  num_layers: {values: [1, 2, 3]}
+  gnn_hidden: {values: [64, 96, 128, 160]}
+  gnn_layers: {values: [1, 2, 3]}
+  nhead:      {values: [2, 4, 8]}  # 若模型忽略，会在日志看见 WARN
+  bias_scale: {values: [1.0, 2.0, 3.0]}
+  use_mask:   {values: [true, false]}
+
+  # 训练超参
+  epochs:     {value: 120}
+  batch_size: {values: [16, 24, 32]}
+  lr:         {values: [3e-4, 5e-4, 8e-4, 1e-3, 2e-3]}
+
+  # 物理项按类型启用（诊断）
+  phys_use_vm: {values: [true]}
+  phys_use_th: {values: [true]}
+  phys_use_p:  {values: [true]}
+  phys_use_q:  {values: [true]}
+
+  # 噪声鲁棒性（训练期可轻度扰动）
+  missing_rate:       {values: [0.0, 0.02, 0.05]}
+  outlier_rate:       {values: [0.0, 0.002, 0.005]}
+  outlier_magnitude:  {values: [5.0, 8.0]}
+
+  # 设备与复现实验
+  device:  {value: "cuda"}
+  seed:    {values: [42, 2027, 2028]}
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - --wandb_project
+  - GridSE_TAGRU
+  - --wandb_group
+  - coarse
+  - ${args}

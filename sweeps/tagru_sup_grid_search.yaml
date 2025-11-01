@@ -1,0 +1,50 @@
+# sweeps/tagru_sup_grid_search.yaml
+#
+# 对 train_tagru_supervised.py (全监督) 进行 Grid Search
+# 运行: 
+#   wandb sweep sweeps/tagru_sup_grid_search.yaml
+#   wandb agent <SWEEP_ID>
+
+program: train/train_tagru_supervised.py
+method: grid         # 使用网格搜索
+metric:
+  name: val_loss_mse # 优化目标：最小化验证集 MSE
+  goal: minimize
+
+# 固定参数 (在所有运行中保持不变)
+parameters:
+  data_dir:
+    value: "data/windows_ieee33"
+  tag:
+    value: "W24"
+  epochs:
+    value: 100 # 增加 epoch 以便充分收敛
+  batch_size:
+    value: 32
+  wandb_project:
+    value: "GridSE_TAGRU_Supervised_Grid" # W&B 项目名称
+  seed:
+    value: 42
+  
+  # --- 搜索参数 (Grid Search) ---
+  
+  lr:
+    values: [0.001, 0.0005, 0.0001] # 学习率
+  
+  hidden_dim:
+    values: [128, 256] # GRU 隐藏层维度
+    
+  num_layers:
+    values: [2, 3] # GRU 层数
+    
+  gnn_hidden:
+    values: [64, 128] # GNN 隐藏层维度
+    
+  gnn_layers:
+    values: [2, 3] # GNN 层数
+    
+  w_temp_th:
+    values: [0.0, 0.01] # 时间平滑 (Theta) 权重
+    
+  w_temp_vm:
+    values: [0.0, 0.01] # 时间平滑 (Vm) 权重

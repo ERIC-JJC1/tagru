@@ -1,0 +1,25 @@
+# sweeps/seq_baselines_coarse.yaml
+program: train/train_seq_supervised.py
+method: grid
+parameters:
+  arch:
+    values: ["dlinear", "autoformer"]
+  tag:
+    values: ["W24","W96"]
+  d_model:
+    values: [128, 256]
+  n_heads:
+    values: [2, 4]
+  e_layers:
+    values: [1, 2]
+  d_layers:
+    values: [1, 2]
+  moving_avg:
+    values: [13, 25]
+  lr:
+    values: [0.001, 0.0005]
+  batch_size:
+    values: [32, 48]
+
+
+#用于baseline的seq模型的粗调参，grid search

@@ -1,0 +1,41 @@
+name: seq_baselines_small
+method: grid
+metric:
+  name: val_loss
+  goal: minimize
+
+program: train/train_seq_supervised.py
+command:
+  - ${env}
+  - ${interpreter}
+  - ${program}
+  - --wandb_project
+  - GridSE_Baselines_v2      # <- 这里和你创建 sweep 时的 project 对齐
+  - ${args}                  # <- 关键！自动把 parameters 注入为命令行参数
+
+parameters:
+  # 数据与训练长度
+  tag:         {values: ["W24"]}   # 跑 W96 就改成 ["W96"]
+  epochs:      {value: 150}
+  batch_size:  {value: 32}
+  seed:        {value: 42}
+  lr:          {values: [0.002, 0.001]}
+
+  # 架构（四个都测）
+  arch:        {values: ["autoformer","informer","transformer","reformer"]}
+
+  # 公共超参（小网格）
+  d_model:     {values: [192, 256]}
+  n_heads:     {values: [2, 4]}
+  e_layers:    {values: [1, 2]}
+  d_layers:    {value: 1}
+  d_ff:        {value: 512}
+  dropout:     {values: [0.05, 0.1]}
+  activation:  {value: "gelu"}
+  factor:      {value: 3}
+
+  # 模型专属（其他模型会忽略它们，不影响）
+  moving_avg:  {value: 25}   # Autoformer
+  distil:      {value: true} # Informer
+  bucket_size: {value: 64}   # Reformer
+  n_hashes:    {value: 4}    # Reformer

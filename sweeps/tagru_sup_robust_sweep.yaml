@@ -1,0 +1,53 @@
+# 文件位置: sweeps/tagru_sup_robust_sweep.yaml
+# 描述: [!! 新文件 !!] 针对 'supervised' (端到端) 模型的参数搜索
+# 目标: 提高在低观测性下的鲁棒性
+
+program: train/train_tagru_supervised.py
+method: bayes # 贝叶斯搜索
+metric:
+  name: val_loss_mse
+  goal: minimize
+
+parameters:
+  # --- 训练参数 ---
+  epochs:
+    value: 60
+  lr:
+    distribution: log_uniform_values
+    min: 1e-4
+    max: 2e-3
+  batch_size:
+    value: 32
+  
+  # --- 数据参数 ---
+  data_dir:
+    value: "data/windows_ieee33"
+  tag:
+    value: "W24" # 使用 W24 进行快速迭代
+    
+  # --- 核心模型架构 ---
+  hidden_dim:
+    values: [128, 256, 384]
+  num_layers:
+    values: [2, 3]
+  gnn_hidden:
+    values: [64, 128]
+  gnn_layers:
+    values: [2]
+    
+  # --- [!! 关键 !!] 物理损失权重 ---
+  # 我们搜索物理损失，因为它有助于在低观测性下进行约束
+  lambda_phys:
+    distribution: uniform
+    min: 0.1
+    max: 10.0
+    
+  # --- 时间平滑权重 ---
+  w_temp_th:
+    distribution: log_uniform_values
+    min: 1e-3
+    max: 1e-1
+  w_temp_vm:
+    distribution: log_uniform_values
+    min: 1e-3
+    max: 1e-1
